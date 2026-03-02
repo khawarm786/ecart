@@ -1,0 +1,262 @@
+<style>
+  @keyframes brandScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .brand-container {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .brand-track {
+    display: flex;
+    animation: brandScroll 20s linear infinite;
+    width: max-content;
+  }
+
+  .brand-logo {
+    flex-shrink: 0;
+    margin: 0 1rem;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .products-scroll {
+    display: flex;
+    overflow-x: auto;
+    gap: 1rem;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1rem;
+  }
+
+  .products-scroll::-webkit-scrollbar {
+    display: none; 
+  }
+
+  .products-scroll > * {
+    width: 25%;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  @media (max-width: 1200px) {
+    .products-scroll > * {
+      width: 33.33%;  
+    }
+  }
+
+  @media (max-width: 768px) {
+    .products-scroll > * {
+      width: 50%;  
+    }
+  }
+
+  @media (max-width: 480px) {
+    .products-scroll > * {
+      width: 100%;  
+    }
+  }
+
+  @media (max-width: 768px) {
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+  }
+
+  .categories-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; 
+    gap: 1rem;
+    max-width: calc(120px * 5 + 1rem * 4); 
+    margin: 0 auto;
+    padding: 0 0.5rem;
+  }
+
+  .categories-grid > * {
+    flex: 0 0 calc(20% - 1rem);
+  }
+
+  @media (max-width: 768px) {
+    .categories-grid > * {
+      flex: 0 0 calc(50% - 1rem);
+    }
+  }
+</style>
+
+<div class="container-fluid p-0">
+
+  <div class="w-screen relative overflow-hidden mb-8" style="margin-left: calc(-48vw + 46.9%);">
+    <div class="relative h-72 md:h-96 w-full">
+      <% bannerData.forEach((banner, index) => { %>
+        <div class="carousel-slide absolute inset-0 transition-opacity bg-black duration-700 ease-in-out <%= index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' %>" data-index="<%= index %>">
+          <img src="/<%- banner.image %>" class="w-full h-full object-contain object-center" alt="<%- banner.title %>">
+          <% if (banner.title || banner.subtitle) { %>
+            <div class="absolute inset-0 flex items-center justify-start bg-black bg-opacity-30 text-white p-6">
+              <div class="pl-6 md:pl-32 pr-4 max-w-md">
+                <% if (banner.title) { %>
+                  <h2 class="text-2xl md:text-4xl font-bold mb-2"><%- banner.title %></h2>
+                <% } %>
+                  <p class="text-lg md:text-xl">We're glad you're here. Explore more below!</p>
+                  <a href="/" class="inline-block mt-4 px-6 py-2 bg-white text-black font-medium rounded-md hover:bg-gray-100 transition-colors">Shop Now</a>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+      <button id="prevBtn" class="absolute left-8 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-70 hover:bg-opacity-100 p-2 rounded-full shadow-md z-20 transition-all duration-300 hover:scale-110">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <button id="nextBtn" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-70 hover:bg-opacity-100 p-2 rounded-full shadow-md z-20 transition-all duration-300 hover:scale-110">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+  
+      <div class="absolute bottom-4 w-full flex justify-center gap-2 z-20">
+        <% bannerData.forEach((_, index) => { %>
+          <button class="carousel-dot w-3 h-3 rounded-full transition-all duration-300 <%= index === 0 ? 'bg-white w-6' : 'bg-white/50' %> cursor-pointer hover:bg-white hover:w-4" data-dot-index="<%= index %>"></button>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+  <div class="container mx-auto px-4">
+
+    <div class="my-10">
+      <h2 class="text-2xl font-semibold text-center mb-6">Top Categories</h2>
+      <div class="categories-grid">
+        <% categoryData.forEach(category => { %>
+          <div class="category-card" onclick="window.location.href='/products?categoryId=<%= category._id %>'">
+            <%- include('../layouts/partials/category-card', { category }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>    
+
+    <div class="mb-10">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-semibold">New Arrivals</h2>
+        <a href="/products?sort=newest" class="text-black hover:underline">View All</a>
+      </div>
+      <div class="products-scroll">
+        <% newArrivals.forEach(product => { %>
+          <%- include('../layouts/partials/product-card', { product }) %>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="mb-10">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-semibold">Best Sellers</h2>
+        <a href="/products?sort=popular" class="text-black hover:underline">View All</a>
+      </div>
+      <div class="products-scroll">
+        <% bestSellers.forEach(product => { %>
+          <%- include('../layouts/partials/product-card', { product }) %>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="mb-10">
+      <h2 class="text-2xl font-semibold mb-4">Top Brands</h2>
+      <div class="brand-container py-4">
+        <div class="brand-track">
+          <% brandData.concat(brandData).forEach(brand => { %>
+            <div class="brand-logo w-24 h-24 flex items-center justify-center rounded-full overflow-hidden">
+              <img src="/<%- brand.logo %>" alt="<%- brand.name %>" class="w-3/5 h-3/5 object-contain">
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let currentSlide = 0;
+    let autoSlideInterval;
+    const slides = document.querySelectorAll(".carousel-slide");
+    const dots = document.querySelectorAll(".carousel-dot");
+    const totalSlides = slides.length;
+    const slideDuration = 5000; 
+
+    function showSlide(index) {
+      if (index >= totalSlides) index = 0;
+      if (index < 0) index = totalSlides - 1;
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("opacity-100", i === index);
+        slide.classList.toggle("z-10", i === index);
+        slide.classList.toggle("opacity-0", i !== index);
+        slide.classList.toggle("z-0", i !== index);
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("bg-white", i === index);
+        dot.classList.toggle("bg-white/50", i !== index);
+        dot.classList.toggle("w-6", i === index);
+        dot.classList.toggle("w-3", i !== index);
+      });
+
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      showSlide(currentSlide - 1);
+    }
+
+    function startAutoSlide() {
+      autoSlideInterval = setInterval(nextSlide, slideDuration);
+    }
+
+    function stopAutoSlide() {
+      clearInterval(autoSlideInterval);
+    }
+
+    function initCarousel() {
+      showSlide(0);
+      startAutoSlide();
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        nextSlide();
+        stopAutoSlide();
+        startAutoSlide();
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        prevSlide();
+        stopAutoSlide();
+        startAutoSlide();
+      });
+
+      dots.forEach(dot => {
+        dot.addEventListener("click", () => {
+          const index = parseInt(dot.dataset.dotIndex);
+          showSlide(index);
+          stopAutoSlide();
+          startAutoSlide();
+        });
+      });
+
+      const carouselContainer = document.querySelector(".relative.w-full.overflow-hidden");
+      carouselContainer.addEventListener("mouseenter", stopAutoSlide);
+      carouselContainer.addEventListener("mouseleave", startAutoSlide);
+    }
+
+    initCarousel();
+  });
+</script>

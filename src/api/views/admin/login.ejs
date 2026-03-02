@@ -1,0 +1,64 @@
+<main class="flex justify-center items-center bg-white px-4 my-6">
+  <div class="w-full max-w-md bg-white border border-gray-200 p-8 rounded-xl shadow-xl">
+    <h4 class="text-3xl font-bold mb-6 text-center text-gray-800">Admin Login</h4>
+
+    <form id="login-form" class="space-y-6">
+      <div>
+        <label for="username" class="block text-base font-medium text-gray-700">Username</label>
+        <input 
+          type="text"
+          id="username"
+          name="username"
+          class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          required>
+      </div>
+
+      <div>
+        <label for="password" class="block text-base font-medium text-gray-700">Password</label>
+        <input 
+          type="password"
+          id="password"
+          name="password"
+          class="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          required>
+      </div>
+
+      <button 
+        type="submit"
+        class="w-full py-3 bg-black text-white text-lg font-semibold rounded-lg hover:bg-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        Sign In
+      </button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value.trim();
+
+      try {
+        const response = await fetch("/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showToast(result.message, true);
+          setTimeout(() => {
+            window.location.href = "/admin/dashboard";
+          }, 2000);
+        } else {
+          showToast(result.message, false);
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        showToast("An unexpected error occurred. Please try again.", false);
+      }
+    });
+  </script>
+</main>
